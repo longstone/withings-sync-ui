@@ -8,7 +8,10 @@ export class ThemeService {
 
   constructor() {
     // Initialize theme from localStorage or system preference
-    const stored = localStorage.getItem(this.STORAGE_KEY) as 'light' | 'dark' | null
+    const stored =
+      typeof localStorage !== 'undefined'
+        ? (localStorage.getItem(this.STORAGE_KEY) as 'light' | 'dark' | null)
+        : null
     const prefersDark =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -21,7 +24,9 @@ export class ThemeService {
       const mode = this.theme()
       document.documentElement.setAttribute('data-theme', mode)
       document.body.setAttribute('data-theme', mode)
-      localStorage.setItem(this.STORAGE_KEY, mode)
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(this.STORAGE_KEY, mode)
+      }
     })
   }
 
