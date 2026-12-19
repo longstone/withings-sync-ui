@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 env:
-  NODE_VERSION: '24.x'
+  NODE_VERSION: '26.x'
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
