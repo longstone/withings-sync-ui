@@ -1,9 +1,11 @@
 ARG WITHINGS_SYNC_VERSION=5.3.2
-ARG NODE_VERSION=lts
+# Pinned to Node 26 (matches CI NODE_VERSION): Angular 22 requires
+# v22.22.3 || v24.15.0 || >=26.0.0, and `lts` (Node 24.12.0) is below that.
+ARG NODE_VERSION=26-bookworm-slim
 ARG PYTHON_VERSION=3.14
 
 # Node.js base for runtime copy
-FROM node:${NODE_VERSION}-bookworm-slim AS node-base
+FROM node:${NODE_VERSION} AS node-base
 RUN apt-get update && apt-get install -y openssl
 ############################
 # Backend build
@@ -16,7 +18,11 @@ COPY backend/src backend/src
 COPY backend/prisma backend/prisma
 COPY backend/prisma.config.ts backend/
 
-RUN cd backend && npm ci && npm run prisma:generate && npm run backend:build
+# Note: prisma generate is intentionally skipped here. The generated client is
+# committed under backend/src/db/prisma-client-generated/ (arch-independent TS),
+# and `tsc` compiles it into dist. Running generate in the build stage produced
+# corrupted DMMF output under QEMU emulation (arm64 builds on amd64 runners).
+RUN cd backend && npm ci && npm run backend:build
 
 ############################
 # Backend prod deps
@@ -49,7 +55,7 @@ ARG WITHINGS_SYNC_VERSION
 
 # Install system packages
 RUN apt-get update \
-  && apt-get install -y ca-certificates curl python${PYTHON_VERSION} python${PYTHON_VERSION}-venv python3-pip gosu \
+  && apt-get install -y ca-certificates curl python${PYTHON_VERSION} python${PYTHON_VERSION}-venv python3-pip gosu libatomic1 \
   && rm -rf /var/lib/apt/lists/*
 
 # Copy Node.js from official image instead of using nvm
