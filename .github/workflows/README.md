@@ -36,7 +36,7 @@ Add these secrets to your GitHub repository:
 
 ## Environment Variables
 
-- `NODE_VERSION`: Set to '24.x' (can be updated as needed)
+- `NODE_VERSION`: Set to '26.x' (can be updated as needed; Angular 22 requires >=26.0.0 or v24.15.0+)
 - `REGISTRY`: Set to 'ghcr.io' (GitHub Container Registry)
 - `DATABASE_URL`: Set to SQLite file path for CI
 

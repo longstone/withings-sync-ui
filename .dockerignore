@@ -67,9 +67,10 @@ Thumbs.db
 *.swo
 *~
 
-# Prisma generated files (keep client, ignore migrations)
-prisma/migrations/
-backend/src/db/prisma-client-generated/
+# Prisma: migrations and the committed generated client MUST stay in the build
+# context. The entrypoint runs `prisma migrate deploy` from backend/prisma/migrations,
+# and backend/src/db/prisma-client-generated/ replaces the old `prisma generate`
+# build step (generate corrupts its DMMF output under QEMU emulation).
 
 
 # Data directory with sensitive configs
